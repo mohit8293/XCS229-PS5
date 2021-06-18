@@ -22,13 +22,14 @@ def main(is_semi_supervised, trial_num):
     x_tilde = x_all[labeled_idxs, :]   # Labeled examples
     z_tilde = z_all[labeled_idxs, :]   # Corresponding labels
     x = x_all[~labeled_idxs, :]        # Unlabeled examples
+    n = x.shape[0]                     # Count of unlabeled examples
 
     # (1) Initialize mu and sigma by splitting the n_examples data points uniformly at random
     # into K groups, then calculating the sample mean and covariance for each group
     # (2) Initialize phi to place equal probability on each Gaussian
     # phi should be a numpy array of shape (K,)
     # (3) Initialize the w values to place equal probability on each Gaussian
-    # w should be a numpy array of shape (m, K)
+    # w should be a numpy array of shape (n, K)
     # *** START CODE HERE ***
     # *** END CODE HERE ***
 
