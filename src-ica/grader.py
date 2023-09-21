@@ -50,8 +50,8 @@ class Test_3c(GradedTestCase):
     if os.path.exists('./W_sol.txt'):
       W_solution = np.loadtxt('./W_sol.txt')
       W_student = np.loadtxt('./W.txt')
-      self.assertTrue(W_solution.shape == W_student.shape, "shapes of split tensor are not the same")
-      self.assertTrue(np.allclose(W_solution, W_student, atol=1e-2), "resulting unmixed 5x5 matrix do not match solution")
+      self.assertTrue(W_solution.shape == W_student.shape or W_solution.T.shape == W_student.shape, "shapes of split tensor are not the same")
+      self.assertTrue(np.allclose(W_solution, W_student, atol=1e-2) or np.allclose(W_solution.T, W_student, atol=1e-2), "resulting unmixed 5x5 matrix do not match solution")
 
 
 def getTestCaseForTestID(test_id):

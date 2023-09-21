@@ -132,7 +132,7 @@ class Test_4f(GradedTestCase):
 
     model = self.submission_QP(self.d, np.ones(self.d) * alpha)
 
-    prev_theta, prev_phi = model.theta, model.phi
+    prev_theta, prev_phi = np.copy(model.theta), np.copy(model.phi)
 
     model.train_GD(self.X, self.Y, max_step=1, X_val=self.X_val, Y_val=self.Y_val)
 
@@ -178,7 +178,7 @@ class Test_4h(GradedTestCase):
 
     model = self.submission_QP(self.d, np.ones(self.d) * alpha)
 
-    prev_theta, prev_phi = model.theta, model.phi
+    prev_theta, prev_phi = np.copy(model.theta), np.copy(model.phi)
 
     model.train_SGD(self.X, self.Y, max_step=1, X_val=self.X_val, Y_val=self.Y_val)
 
