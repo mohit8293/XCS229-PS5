@@ -30,3 +30,7 @@ In this sub-question, we characterize the family of global minimizers to Eq.~\eq
 
 Note that this implies that there is an infinite number of $\beta$'s such that Eq.~\eqref{equ:mse} is minimized. We also note that $X^\top (XX^\top)^{-1}$ is the pseudo-inverse of $X$, but you don't necessarily need this fact for the proof.
 
+🐍
+import re
+with open('submission.tex') as f: print((re.search(r'% <SCPD_SUBMISSION_TAG>_4a(.*?)% <SCPD_SUBMISSION_TAG>_4a', f.read(), re.DOTALL)).group(1))
+🐍

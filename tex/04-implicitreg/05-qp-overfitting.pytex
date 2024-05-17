@@ -33,3 +33,8 @@ Let $J(\theta,\phi)=\frac{1}{4n}\sum_{i=1}^{n}(f_{\theta,\phi}(x^{(i)})-y^{(i)})
 First, when $n<d$ and $XX^\top$ is invertible, \textbf{prove} that there exists infinitely many optimal solutions with zero cost.
 
 \emph{Hint:} Find a mapping between the parameter $\beta$ in linear model and the parameter $\theta,\phi$ in quadratically parameterized model. Then use the conclusion in sub-question (a).
+
+🐍
+import re
+with open('submission.tex') as f: print((re.search(r'% <SCPD_SUBMISSION_TAG>_4e(.*?)% <SCPD_SUBMISSION_TAG>_4e', f.read(), re.DOTALL)).group(1))
+🐍

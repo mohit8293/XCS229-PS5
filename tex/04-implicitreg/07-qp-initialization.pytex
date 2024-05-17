@@ -8,5 +8,10 @@
     \item Which initialization achieves the best validation error? 
 \end{itemize}
 
+🐍
+import re
+with open('submission.tex') as f: print((re.search(r'% <SCPD_SUBMISSION_TAG>_4g(.*?)% <SCPD_SUBMISSION_TAG>_4g', f.read(), re.DOTALL)).group(1))
+🐍
+
 
 
