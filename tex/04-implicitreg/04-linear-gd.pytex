@@ -8,3 +8,8 @@ As in sub-question (a), we also assume $X X^\top$ is an invertible matrix. \text
 \emph{Hint:} As a first step, you can prove by induction that if we start with zero initialization, $\beta^{(t)}$ will always be a linear combination of $\{x^{(1)}, x^{(2)}, \cdots, x^{(n)}\}$ for any $t\ge 0.$ Then, for any $t\ge 0$, you can write $\beta^{(t)}=X^\top v^{(t)}$ for some $v^{(t)}\in \R^{n}.$ As a second step, you can prove that if $\hat{\beta}=X^\top v^{(t)}$ for some $v^{(t)}$ and $J(\hat{\beta})=0$, then we have $\hat{\beta}=\rho.$
 
 You don't necessarily have to follow the steps in this hint. But if you use the hint, you need to prove the statements in the hint.
+
+🐍
+import re
+with open('submission.tex') as f: print((re.search(r'% <SCPD_SUBMISSION_TAG>_4d(.*?)% <SCPD_SUBMISSION_TAG>_4d', f.read(), re.DOTALL)).group(1))
+🐍

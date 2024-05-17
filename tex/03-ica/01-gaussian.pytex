@@ -6,3 +6,7 @@ $$\ell(W) = \sum_{i=1}^\nexp\left(\log\mid W\mid + \sum_{j=1}^\di \log g'(w_j^Tx
 
 Try to derive a closed form expression for $W$ in terms of $X$ when $g$ is the standard normal CDF. Deduce the relation between $W$ and $X$ in the simplest terms, and highlight the ambiguity (in terms of rotational invariance) in computing $W$.
 
+🐍
+import re
+with open('submission.tex') as f: print((re.search(r'% <SCPD_SUBMISSION_TAG>_3a(.*?)% <SCPD_SUBMISSION_TAG>_3a', f.read(), re.DOTALL)).group(1))
+🐍

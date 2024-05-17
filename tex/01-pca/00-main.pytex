@@ -25,3 +25,8 @@ original data and their projections, then we should choose the $k$-dimensional
 subspace spanned by the first $k$ principal components of the data.  This problem
 shows that this result holds for the case of $k=1$.
 
+🐍
+import re
+with open('submission.tex') as f: print((re.search(r'% <SCPD_SUBMISSION_TAG>_1(.*?)% <SCPD_SUBMISSION_TAG>_1', f.read(), re.DOTALL)).group(1))
+🐍
+
