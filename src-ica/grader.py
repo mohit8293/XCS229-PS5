@@ -46,7 +46,7 @@ class Test_3c(GradedTestCase):
 
   @graded(is_hidden=True)
   def test_2(self):
-    """3c-2-hidden: Checking unmixed matrix obtrained with Laplace"""
+    """3c-2-hidden: Checking unmixed matrix obtained with Laplace"""
     if os.path.exists('./W_sol.txt'):
       W_solution = np.loadtxt('./W_sol.txt')
       W_student = np.loadtxt('./W.txt')

@@ -104,7 +104,7 @@ class Test_4f(GradedTestCase):
 
     self.assertTrue(len(grad) == 2)
 
-    self.assertTrue(grad[0].shape == self.X_val.shape and grad[1].shape == self.X_val.shape) 
+    self.assertTrue(grad[0].shape == model.theta.shape and grad[1].shape == model.theta.shape) 
 
 
   @graded(timeout=1, is_hidden=True)
