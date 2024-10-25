@@ -116,6 +116,8 @@ class QP:
             log_trains = []
 
         for t in range(max_step):
+            # Compute the gradient of self.theta, self.phi using data X, Y
+            # and update self.theta, self.phi
             # *** START CODE HERE ***
             # *** END CODE HERE ***
             if verbose:
@@ -153,6 +155,9 @@ class QP:
             X_batch = X[idx_batch]
             Y_batch = Y[idx_batch]
 
+            # Compute the gradient of self.theta, self.phi using data X_batch, Y_batch
+            # and update self.theta, self.phi
+            # Hint: don't forget to average over the number of examples
             # *** START CODE HERE ***
             # *** END CODE HERE ***
             if verbose:
