@@ -7,6 +7,7 @@ Your generated plot should like like the following:
 \begin{figure}[H]
     \centering
     \includegraphics[width=.7\linewidth]{04-implicitreg/implicitreg_quadratic_batchsize.png}
+    \caption{Visual impaired students can access the corresponding desmos plot \href{https://www.desmos.com/calculator/0gdthqojwa}{here}}
 \end{figure}
 
 The plot shows that the stochasticity in the training process is also an important factor in the generalization performance --- in our setting, SGD finds a solution that generalizes better. In fact, a conjecture is that stochasticity in the optimization process (such as the noise introduced by a small batch size) helps the optimizer to find a solution that generalizes better. This conjecture can be proved in some simplified cases, such as the quadratically parameterized model in this sub-question (adapted from the paper \href{https://arxiv.org/abs/2006.08680}{HaoChen et al., 2020}), and can be observed empirically in many other cases.
