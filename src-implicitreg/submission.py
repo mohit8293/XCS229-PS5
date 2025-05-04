@@ -157,7 +157,6 @@ class QP:
 
             # Compute the gradient of self.theta, self.phi using data X_batch, Y_batch
             # and update self.theta, self.phi
-            # Hint: don't forget to average over the number of examples
             # *** START CODE HERE ***
             # *** END CODE HERE ***
             if verbose:
