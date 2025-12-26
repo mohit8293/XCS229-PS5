@@ -20,6 +20,10 @@ def update_W(W, x, learning_rate):
 
     updated_W = None
     # *** START CODE HERE ***
+    Wx = W @ x
+    sign_Wx = np.sign(Wx)
+    grad = np.linalg.inv(W).T - np.outer(sign_Wx, x)
+    updated_W = W + learning_rate * grad
     # *** END CODE HERE ***
 
     return updated_W
@@ -40,6 +44,7 @@ def unmix(X, W):
     S = np.zeros(X.shape)
 
     # *** START CODE HERE ***
+    S = X @ W.T
     # *** END CODE HERE ***
 
     return S

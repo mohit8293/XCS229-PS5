@@ -4,7 +4,7 @@ import os
 
 PLOT_COLORS = ['red', 'green', 'blue', 'orange']  # Colors for your plots
 K = 4           # Number of Gaussians in the mixture model
-NUM_TRIALS = 3  # Number of trials to run (can be adjusted for debugging)
+NUM_TRIALS = 100  # Number of trials to run (can be adjusted for debugging)
 UNLABELED = -1  # Cluster label for unlabeled data points (do not change)
 
 
@@ -31,6 +31,26 @@ def main(is_semi_supervised, trial_num):
     # (3) Initialize the w values to place equal probability on each Gaussian
     # w should be a numpy array of shape (n, K)
     # *** START CODE HERE ***
+    d = x.shape[1]
+
+    cluster_assignments = np.random.choice(K, size=n)
+    
+    mu = np.zeros((K, d))
+    sigma = np.zeros((K, d, d))
+    
+    for k in range(K):
+        cluster_points = x[cluster_assignments == k]
+    
+        if cluster_points.shape[0] == 0:
+            mu[k] = x[np.random.randint(n)]
+            sigma[k] = np.cov(x.T) + 1e-6 * np.eye(d)
+        else:
+            mu[k] = np.mean(cluster_points, axis=0)
+            sigma[k] = np.cov(cluster_points.T) + 1e-6 * np.eye(d)
+    
+    phi = np.ones(K) / K
+    w = np.ones((n, K)) / K 
+    
     # *** END CODE HERE ***
 
     if is_semi_supervised:
@@ -80,8 +100,47 @@ def run_em(x, w, phi, mu, sigma, max_iter=1000):
         # We define convergence by the first iteration where abs(ll - prev_ll) < eps.
         # Hint: For debugging, recall part (a). We showed that ll should be monotonically increasing.
         # *** START CODE HERE
-        # *** END CODE HERE ***
+        def gaussian_pdf(x_i, mean, cov):
+            cov_inv = np.linalg.inv(cov)
+            det_cov = np.linalg.det(cov)
+            norm_const = 1.0 / (np.power((2 * np.pi), d / 2) * np.sqrt(det_cov + 1e-10))
+            x_mu = x_i - mean
+            exp_term = -0.5 * np.dot(x_mu.T, np.dot(cov_inv, x_mu))
+            return norm_const * np.exp(exp_term)
 
+
+        n = x.shape[0]
+        d = x.shape[1]
+        # lets write E step 
+        for i in range(n):
+            probs = np.zeros(K)
+            for j in range(K):
+                probs[j] = phi[j] * gaussian_pdf(x[i], mu[j], sigma[j])
+            total = np.sum(probs)
+            w[i, :] = probs / (total + 1e-10)
+        # lets write M step:
+        for j in range(K):
+            n_j = np.sum(w[:, j])
+            phi[j] = n_j / n
+            mu[j] = np.sum(w[:, j, np.newaxis] * x, axis=0) / (n_j + 1e-10)
+
+            diff = x - mu[j]
+            sigma_j = np.zeros((d, d))
+            for i in range(n):
+                sigma_j += w[i, j] * np.outer(diff[i], diff[i])
+            sigma[j] = sigma_j / (n_j + 1e-10) + 1e-6 * np.eye(d)
+        # log liklihood
+        ll = 0
+        for i in range(n):
+            p_x_i = 0
+            for j in range(K):
+                p_x_i += phi[j] * gaussian_pdf(x[i], mu[j], sigma[j])
+            ll += np.log(p_x_i + 1e-10)
+
+        it += 1
+            
+        # *** END CODE HERE ***
+    print("iteration EM are", it, phi ,mu, sigma)
     return w
 
 
@@ -120,12 +179,74 @@ def run_semi_supervised_em(x, x_tilde, z_tilde, w, phi, mu, sigma, max_iter=1000
         # Hint: Make sure to include alpha in your calculation of ll.
         # Hint: For debugging, recall part (a). We showed that ll should be monotonically increasing.
         # *** START CODE HERE ***
-        # *** END CODE HERE ***
+        n, d = x.shape
+        n_tilde = x_tilde.shape[0]
+        K = phi.shape[0]
+        # unlabeled only
+        for i in range(n):  
+            total = 0
+            for j in range(K):
+                w[i, j] = phi[j] * gaussian_pdf(x[i], mu[j], sigma[j])
+                total += w[i, j]
+            w[i, :] /= total + 1e-10
+        #M step 
+        w_tilde = np.zeros((n_tilde, K))
+        z_tilde = z_tilde.flatten()
+        z_tilde = z_tilde.astype(int)
+        for i in range(n_tilde):
+            w_tilde[i, z_tilde[i]] = 1.0
+        
+        for j in range(K):
+            # Effective counts
+            n_k = np.sum(w[:, j]) + alpha * np.sum(w_tilde[:, j])
+            phi[j] = n_k / (n + alpha * n_tilde)
 
+            # Update means
+            mu_j_numerator = np.sum(w[:, j, None] * x, axis=0)
+            mu_j_numerator += alpha * np.sum(w_tilde[:, j, None] * x_tilde, axis=0)
+            mu[j] = mu_j_numerator / n_k
+
+            # Update covariances
+            sigma_j = np.zeros((d, d))
+            for i in range(n):
+                diff = (x[i] - mu[j]).reshape(-1, 1)
+                sigma_j += w[i, j] * (diff @ diff.T)
+            for i in range(n_tilde):
+                diff = (x_tilde[i] - mu[j]).reshape(-1, 1)
+                sigma_j += alpha * w_tilde[i, j] * (diff @ diff.T)
+            sigma[j] = sigma_j / n_k + 1e-6 * np.eye(d)
+        
+        #Log liklihood compute
+        ll = 0
+        for i in range(n):
+            p_x_i = 0
+            for j in range(K):
+                p_x_i += phi[j] * gaussian_pdf(x[i], mu[j], sigma[j])
+            ll += np.log(p_x_i + 1e-10)
+        
+        for i in range(n_tilde):
+            j = z_tilde[i]
+            ll += alpha * np.log(phi[j] * gaussian_pdf(x_tilde[i], mu[j], sigma[j]) + 1e-10)
+    
+        it += 1
+        # *** END CODE HERE ***
+    
+    print("iteration EM are", it, phi ,mu, sigma)
     return w
 
 
 # *** START CODE HERE ***
+
+def gaussian_pdf(x_i, mean, cov):
+    d = x_i.shape[0]
+    cov_inv = np.linalg.inv(cov)
+    det_cov = np.linalg.det(cov)
+    norm_const = 1.0 / (np.power((2 * np.pi), d / 2) * np.sqrt(det_cov + 1e-10))
+    x_mu = x_i - mean
+    exp_term = -0.5 * np.dot(x_mu.T, np.dot(cov_inv, x_mu))
+    return norm_const * np.exp(exp_term)
+
+
 # *** END CODE HERE ***
 
 

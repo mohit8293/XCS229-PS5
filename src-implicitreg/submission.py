@@ -41,6 +41,9 @@ def get_minimum_norm_solution(X, Y):
     rho = None
 
     # *** START CODE HERE ***
+    X_XT_inv = np.linalg.inv(X @ X.T)         # (n x n) inverse
+    rho = X.T @ (X_XT_inv @ Y)
+    
     # *** END CODE HERE ***
 
     return rho
@@ -61,6 +64,14 @@ def get_different_n_solutions(beta_0, ns, n = 3):
     solutions = []
 
     # *** START CODE HERE ***
+    for _ in range(n):
+        # Generate a random linear combination of the null space basis vectors
+        coeffs = np.random.randn(ns.shape[0])
+        null_component = ns.T @ coeffs
+        #null_component = ns * _
+
+        solution = beta_0 + null_component
+        solutions.append(solution) 
     # *** END CODE HERE ***
 
     return solutions
@@ -119,6 +130,10 @@ class QP:
             # Compute the gradient of self.theta, self.phi using data X, Y
             # and update self.theta, self.phi
             # *** START CODE HERE ***
+            grad_theta, grad_phi = self.gradient(X, Y)
+            # Gradient descent update
+            self.theta -= eta * grad_theta
+            self.phi   -= eta * grad_phi         
             # *** END CODE HERE ***
             if verbose:
                 log_steps.append(t)
@@ -158,6 +173,9 @@ class QP:
             # Compute the gradient of self.theta, self.phi using data X_batch, Y_batch
             # and update self.theta, self.phi
             # *** START CODE HERE ***
+            grad_theta, grad_phi = self.gradient(X_batch, Y_batch)
+            self.theta -= eta * grad_theta
+            self.phi   -= eta * grad_phi
             # *** END CODE HERE ***
             if verbose:
                 log_steps.append(t)
@@ -173,6 +191,12 @@ class QP:
         """Return the gradient w.r.t. theta and phi
         """
         # *** START CODE HERE ***
+        pred = self.predict(X)
+        err = pred - Y
+        n = X.shape[0]
+        grad_theta = (1 / n) * ((err[:, None]) * (self.theta * X)).sum(axis=0)
+        grad_phi   = -(1 / n) * ((err[:, None]) * (self.phi * X)).sum(axis=0)
+        return grad_theta, grad_phi
         # *** END CODE HERE ***
     
     def validation(self, X, Y):
